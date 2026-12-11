@@ -1,0 +1,404 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Family Tax Helper</title>
+<meta name="description" content="Free income tax estimate for salaried people and pensioners in Kannada, Hindi and English: refund or tax due, old vs new regime.">
+<meta property="og:title" content="Family Tax Helper – refund or tax due (free)">
+<meta property="og:image" content="https://idumosana.github.io/idu-mosana/thumb.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@600;800&family=Anek+Devanagari:wght@600;800&family=Noto+Sans:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool for families, calm and exact
+   IDEA the tax computation sheet a careful accountant hands you, two regimes side by side
+   PICTURE the live result: refund or tax due in large figures, with new vs old regime bars
+   COLOUR ink band and white paper like the scam checker; green for savings, stamp red for tax due
+   TYPE Anek display + Noto Sans text (Kannada/Devanagari faces)
+   LAYOUT laptop: inputs left, sticky result sheet right; phone: result first, slim sticky bar, then inputs */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14161c,#eef0f4);--mut:light-dark(#555b66,#a5acb8);
+--band:light-dark(#14161c,#050608);--paper:light-dark(#f4f4f1,#1a1d24);--line:light-dark(#d9dad6,#2c313b);
+--red:light-dark(#c8102e,#ff4d5e);--grn:light-dark(#0f7a3d,#4cd38a);--blu:light-dark(#1d4ed8,#7aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Anek Kannada","Anek Devanagari","Noto Sans",sans-serif}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:600;font-size:14px;color:#c9cdd6;display:flex;gap:8px;align-items:center}.brand i{width:12px;height:12px;border:2px solid #ff4d5e;border-radius:3px;transform:rotate(-12deg)}
+.seg{display:flex;flex-wrap:wrap;background:#262a33;border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;color:#d5d9e1;font:600 15px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#14161c}
+h1{font-size:clamp(34px,5.5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 8px}
+.sub{margin:0 0 16px;color:#d5d9e1;max-width:66ch}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.ctl .lab{font-size:13px;color:#c9cdd6;margin-inline-end:4px}
+.grid{display:grid;gap:clamp(18px,3vw,36px);align-items:start}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.sheet{position:sticky;top:12px}}
+.card{border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px);background:var(--bg)}
+.sec{margin:0 0 16px}.sec>h2{font-size:22px;line-height:1.15;margin:0 0 4px}.sec>p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.f{display:grid;gap:4px;font-size:14px}.f span{font-weight:600}.f small{color:var(--mut);font-size:13px;line-height:1.35}
+.f input,.f select{font:16px inherit;font-family:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:8px 10px;width:100%}
+.f input:focus,.f select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.f.got input{border-color:var(--grn);box-shadow:0 0 0 2px color-mix(in srgb,var(--grn) 35%,transparent)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}.chk input{width:20px;height:20px;accent-color:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:6px;padding:0 6px;margin-inline-start:6px;color:var(--mut);vertical-align:middle}
+.btn{border:0;border-radius:12px;min-height:46px;padding:10px 18px;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.alt{background:none;color:var(--ink);border:1.5px solid var(--ink)}.btn[disabled]{opacity:.55;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.docs{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--paper)}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.dl{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}.dl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
+.dl b{overflow-wrap:anywhere}.dl .st{font-size:13px;color:var(--mut)}.dl .ok{color:var(--grn)}.dl .er{color:var(--red)}
+.need{columns:2 220px;margin:10px 0 0;padding-left:1.1em;font-size:14px}.need li{margin:3px 0;break-inside:avoid}
+.res{display:grid;gap:4px}.res .k{font-size:14px;color:var(--mut);font-weight:600}
+.big{font-size:clamp(40px,7vw,64px);line-height:1;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.big.pay{color:var(--red)}.big.ref{color:var(--grn)}
+.verdict{font-weight:600;margin:6px 0 0}.verdict b{color:var(--grn)}
+.bars{display:grid;gap:10px;margin:16px 0 6px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:26px;background:var(--paper);border-radius:6px;overflow:hidden;position:relative}.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px}
+.bar.best .t i{background:var(--grn)}.bar .v{text-align:end;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.bar .t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 6px;border-top:1px solid var(--line);text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:start;white-space:normal}thead th{border-top:0;font-size:13px;color:var(--mut)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}td.best{color:var(--grn)}
+.info{margin-top:16px;display:grid;gap:10px}.info>div{border-left:4px solid var(--red);padding:2px 0 2px 12px}.info h3{margin:0 0 2px;font-size:17px}.info p,.info ul{margin:0;font-size:14px}.info ul{padding-left:1.1em}
+.sticky{text-decoration:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--band);color:#fff;padding:8px max(5vw,16px);display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+@media(min-width:960px){.sticky{display:none}}
+.sticky b{white-space:nowrap}.sticky b::after{content:" ↓"}
+#sheet{scroll-margin-top:56px}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--line)}footer a{color:inherit}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="top"><div class="brand"><i></i><span data-i="brand"></span></div>
+    <div class="seg" role="group" aria-label="Language"><button data-l="kn">ಕನ್ನಡ</button><button data-l="hi">हिंदी</button><button data-l="en">English</button></div></div>
+  <h1 data-i="title"></h1>
+  <p class="sub" data-i="sub"></p>
+  <div class="ctl">
+    <span class="lab" data-i="yrL"></span><div class="seg" id="yr" role="group"><button data-y="2025-26"></button><button data-y="2026-27"></button></div>
+    <span class="lab" data-i="ageL"></span><div class="seg" id="ag" role="group"><button data-a="0"></button><button data-a="60"></button><button data-a="80"></button></div>
+  </div>
+</div></header>
+<a class="sticky" id="stk" href="#sheet" aria-live="polite"><span id="stkL"></span><b id="stkV"></b></a>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+  <div class="sec card">
+    <h2 data-i="docT"></h2><p data-i="docS"></p>
+    <div class="docs">
+      <div class="row" style="margin-top:0"><label class="btn pick"><span data-i="docAdd"></span><input type="file" id="file" multiple accept=".pdf,image/*,application/pdf"></label>
+        <label class="f" style="flex:1 1 200px"><span data-i="pwL"></span><input id="pw" type="password" autocomplete="off"></label></div>
+      <ul class="dl" id="dl"></ul>
+      <p class="note" id="docMode"></p>
+    </div>
+    <h3 style="font-size:16px;margin:14px 0 0" data-i="needT"></h3>
+    <ul class="need" id="need"></ul>
+  </div>
+
+  <div class="sec card">
+    <h2 data-i="incT"></h2><p data-i="incS"></p>
+    <div class="fields">
+      <label class="f"><span data-i="sal"></span><input id="sal" inputmode="decimal"><small data-i="salH"></small></label>
+      <label class="f"><span data-i="pen"></span><input id="pen" inputmode="decimal"><small data-i="penH"></small></label>
+      <label class="f"><span data-i="fpen"></span><input id="fpen" inputmode="decimal"></label>
+      <label class="f"><span data-i="intSb"></span><input id="intSb" inputmode="decimal"></label>
+      <label class="f"><span data-i="intFd"></span><input id="intFd" inputmode="decimal"><small data-i="intFdH"></small></label>
+      <label class="f"><span data-i="oth"></span><input id="oth" inputmode="decimal"><small data-i="othH"></small></label>
+    </div>
+    <h3 style="font-size:16px;margin:16px 0 8px" data-i="hpT"></h3>
+    <div class="fields">
+      <label class="f"><span data-i="rentIn"></span><input id="rentIn" inputmode="decimal"></label>
+      <label class="f"><span data-i="mtax"></span><input id="mtax" inputmode="decimal"></label>
+      <label class="f"><span data-i="hlLet"></span><input id="hlLet" inputmode="decimal"></label>
+    </div>
+  </div>
+
+  <div class="sec card">
+    <h2 data-i="oldT"></h2><p data-i="oldS"></p>
+    <div class="fields">
+      <label class="f"><span data-i="basic"></span><input id="basic" inputmode="decimal"><small data-i="basicH"></small></label>
+      <label class="f"><span data-i="hra"></span><input id="hra" inputmode="decimal"></label>
+      <label class="f"><span data-i="rent"></span><input id="rent" inputmode="decimal"></label>
+      <label class="f"><span data-i="city"></span><select id="city"></select></label>
+      <label class="f"><span data-i="ptax"></span><input id="ptax" inputmode="decimal"></label>
+      <label class="f"><span data-i="d80c"></span><input id="d80c" inputmode="decimal"><small data-i="d80cH"></small></label>
+      <label class="f"><span data-i="d80ccd1b"></span><input id="d80ccd1b" inputmode="decimal"><small>max ₹50,000</small></label>
+      <label class="f"><span data-i="dEmpNps"></span><input id="dEmpNps" inputmode="decimal"><small data-i="dEmpNpsH"></small></label>
+      <label class="f"><span data-i="d80dSelf"></span><input id="d80dSelf" inputmode="decimal"></label>
+      <label class="f"><span data-i="d80dPar"></span><input id="d80dPar" inputmode="decimal"><span class="chk"><input type="checkbox" id="parSr"><span data-i="parSr"></span></span></label>
+      <label class="f"><span data-i="hlSelf"></span><input id="hlSelf" inputmode="decimal"><small>max ₹2,00,000</small></label>
+      <label class="f"><span data-i="d80e"></span><input id="d80e" inputmode="decimal"></label>
+      <label class="f"><span data-i="d80g"></span><input id="d80g" inputmode="decimal"><small data-i="d80gH"></small></label>
+      <label class="f"><span data-i="dOth"></span><input id="dOth" inputmode="decimal"></label>
+    </div>
+  </div>
+
+  <div class="sec card">
+    <h2 data-i="xoT"></h2><p data-i="xoS"></p>
+    <div class="fields">
+      <label class="f"><span data-i="stcgEq"></span><input id="stcgEq" inputmode="decimal"><small data-i="stcgEqH"></small></label>
+      <label class="f"><span data-i="ltcgEq"></span><input id="ltcgEq" inputmode="decimal"><small data-i="ltcgEqH"></small></label>
+      <label class="f"><span data-i="ltcgOth"></span><input id="ltcgOth" inputmode="decimal"><small data-i="ltcgOthH"></small></label>
+      <label class="f"><span data-i="stcgOth"></span><input id="stcgOth" inputmode="decimal"><small data-i="stcgOthH"></small></label>
+      <label class="f"><span data-i="biz"></span><input id="biz" inputmode="decimal"><small data-i="bizH"></small></label>
+      <label class="f"><span data-i="vda"></span><input id="vda" inputmode="decimal"><small data-i="vdaH"></small></label>
+    </div>
+    <label class="f" style="flex-direction:row;align-items:center;gap:10px;display:flex"><input type="checkbox" id="late" style="width:auto;min-height:0"><span data-i="lateL"></span></label>
+    <p class="note" data-i="xoN"></p>
+  </div>
+
+  <div class="sec card">
+    <h2 data-i="paidT"></h2><p data-i="paidS"></p>
+    <div class="fields">
+      <label class="f"><span data-i="tdsSal"></span><input id="tdsSal" inputmode="decimal"><small data-i="tdsSalH"></small></label>
+      <label class="f"><span data-i="tdsOth"></span><input id="tdsOth" inputmode="decimal"><small data-i="tdsOthH"></small></label>
+      <label class="f"><span data-i="adv"></span><input id="adv" inputmode="decimal"></label>
+    </div>
+    <div class="row"><button class="btn alt" type="button" id="clr" data-i="clr"></button><button class="btn alt" type="button" id="ex" data-i="ex"></button></div>
+    <p class="note" id="exN" data-i="exN"></p>
+  </div>
+</form>
+
+<aside class="sheet card" id="sheet" aria-live="polite">
+  <div class="res"><span class="k" id="rk"></span><span class="big" id="rv"></span><p class="verdict" id="vd"></p></div>
+  <div class="bars" id="bars"></div>
+  <div class="scroll"><table id="tb"></table></div>
+  <div class="row"><button class="btn alt" type="button" id="cp" data-i="cp"></button></div>
+  <div class="info" id="info"></div>
+</aside>
+</div></main>
+
+<footer class="band"><div class="wrap"><p style="margin:0" data-i="disc"></p><p style="margin:8px 0 0"><a href="./" target="_blank" rel="noopener" data-i="back"></a> · <a href="https://www.incometax.gov.in" target="_blank" rel="noopener">incometax.gov.in</a></p></div></footer>
+
+<script>
+{
+const T={
+brand:{en:"From the makers of Idu Mosa-na? — free for families",kn:"\"ಇದು ಮೋಸನಾ?\" ತಂಡದಿಂದ — ಕುಟುಂಬಗಳಿಗೆ ಉಚಿತ",hi:"\"इदु मोसना?\" टीम से — परिवारों के लिए मुफ़्त"},
+title:{en:"Family Tax Helper",kn:"ಕುಟುಂಬ ತೆರಿಗೆ ಸಹಾಯಕ",hi:"परिवार टैक्स सहायक"},
+sub:{en:"For salaried people and pensioners. Add your Form 16 / AIS or type your figures, and see your tax under the new and old regimes, your refund or tax due, and what to do next. An estimate — always check against the pre-filled return on incometax.gov.in.",kn:"ಸಂಬಳದಾರರು ಮತ್ತು ಪಿಂಚಣಿದಾರರಿಗೆ. Form 16 / AIS ಸೇರಿಸಿ ಅಥವಾ ಅಂಕಿಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ — ಹೊಸ ಮತ್ತು ಹಳೆಯ ಪದ್ಧತಿಯಲ್ಲಿ ತೆರಿಗೆ, ರಿಫಂಡ್ ಅಥವಾ ಕಟ್ಟಬೇಕಾದ ತೆರಿಗೆ, ಮುಂದೇನು ಮಾಡಬೇಕು ಎಂದು ನೋಡಿ. ಇದು ಅಂದಾಜು — incometax.gov.in ನ ಪೂರ್ವ-ಭರ್ತಿ ರಿಟರ್ನ್‌ನೊಂದಿಗೆ ಯಾವಾಗಲೂ ಹೋಲಿಸಿ.",hi:"वेतनभोगियों और पेंशनरों के लिए। Form 16 / AIS जोड़ें या आँकड़े लिखें, और देखें नई और पुरानी व्यवस्था में टैक्स, रिफ़ंड या बकाया टैक्स, और आगे क्या करें। यह अनुमान है — हमेशा incometax.gov.in के प्री-फ़िल्ड रिटर्न से मिलाएँ।"},
+yrL:{en:"Year",kn:"ವರ್ಷ",hi:"वर्ष"},ageL:{en:"Your age",kn:"ನಿಮ್ಮ ವಯಸ್ಸು",hi:"आपकी उम्र"},
+y2025:{en:"FY 2025-26 (file now)",kn:"2025-26 (ಈಗ ಫೈಲ್)",hi:"2025-26 (अभी फ़ाइल)"},y2026:{en:"2026-27 (this year)",kn:"2026-27 (ಈ ವರ್ಷ)",hi:"2026-27 (यह साल)"},
+a0:{en:"Below 60",kn:"60 ಕ್ಕಿಂತ ಕಡಿಮೆ",hi:"60 से कम"},a60:{en:"60–79",kn:"60–79",hi:"60–79"},a80:{en:"80+",kn:"80+",hi:"80+"},
+docT:{en:"1 · Your documents",kn:"1 · ನಿಮ್ಮ ದಾಖಲೆಗಳು",hi:"1 · आपके दस्तावेज़"},
+docS:{en:"Add Form 16, AIS / 26AS, interest certificates or receipts — as PDF or photos. They are read on this phone and never uploaded or saved.",kn:"Form 16, AIS / 26AS, ಬಡ್ಡಿ ಪ್ರಮಾಣಪತ್ರ ಅಥವಾ ರಸೀದಿಗಳನ್ನು PDF ಅಥವಾ ಫೋಟೋ ಆಗಿ ಸೇರಿಸಿ. ಇವು ಈ ಫೋನ್‌ನಲ್ಲೇ ಓದಲ್ಪಡುತ್ತವೆ, ಎಲ್ಲಿಯೂ ಅಪ್‌ಲೋಡ್ ಅಥವಾ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.",hi:"Form 16, AIS / 26AS, ब्याज प्रमाणपत्र या रसीदें PDF या फ़ोटो के रूप में जोड़ें। ये इसी फ़ोन पर पढ़ी जाती हैं, कहीं अपलोड या सेव नहीं होतीं।"},
+docAdd:{en:"Add documents",kn:"ದಾಖಲೆ ಸೇರಿಸಿ",hi:"दस्तावेज़ जोड़ें"},
+pwL:{en:"PDF password (if any)",kn:"PDF ಪಾಸ್‌ವರ್ಡ್ (ಇದ್ದರೆ)",hi:"PDF पासवर्ड (अगर हो)"},
+modeAI:{en:"Claude AI reads the numbers for you. Before anything is sent, PAN and Aadhaar numbers in PDFs are hidden; photos are sent as they are. Check every green box.",kn:"Claude AI ನಿಮಗಾಗಿ ಅಂಕಿಗಳನ್ನು ಓದುತ್ತದೆ. ಕಳುಹಿಸುವ ಮೊದಲು PDF ಗಳಲ್ಲಿನ PAN ಮತ್ತು ಆಧಾರ್ ಸಂಖ್ಯೆಗಳನ್ನು ಮರೆಮಾಡಲಾಗುತ್ತದೆ; ಫೋಟೋಗಳು ಹಾಗೆಯೇ ಹೋಗುತ್ತವೆ. ಪ್ರತಿ ಹಸಿರು ಬಾಕ್ಸ್ ಪರಿಶೀಲಿಸಿ.",hi:"Claude AI आपके लिए आँकड़े पढ़ता है। भेजने से पहले PDF में PAN और आधार नंबर छिपा दिए जाते हैं; फ़ोटो वैसे ही जाती हैं। हर हरा बॉक्स जाँचें।"},
+modeNo:{en:"Automatic reading needs a Claude sign-in. Without it, open your document and copy the figures into the boxes below — each box says where to find its number.",kn:"ಸ್ವಯಂ ಓದುವಿಕೆಗೆ Claude ಸೈನ್ ಇನ್ ಬೇಕು. ಇಲ್ಲದಿದ್ದರೆ, ದಾಖಲೆ ತೆರೆದು ಅಂಕಿಗಳನ್ನು ಕೆಳಗಿನ ಬಾಕ್ಸ್‌ಗಳಿಗೆ ಬರೆಯಿರಿ — ಪ್ರತಿ ಬಾಕ್ಸ್ ಅದರ ಸಂಖ್ಯೆ ಎಲ್ಲಿದೆ ಎಂದು ಹೇಳುತ್ತದೆ.",hi:"अपने-आप पढ़ने के लिए Claude साइन-इन चाहिए। उसके बिना, दस्तावेज़ खोलकर आँकड़े नीचे के बॉक्स में लिखें — हर बॉक्स बताता है कि नंबर कहाँ मिलेगा।"},
+stRead:{en:"Reading…",kn:"ಓದುತ್ತಿದೆ…",hi:"पढ़ रहे हैं…"},stDone:{en:"Filled {n} boxes",kn:"{n} ಬಾಕ್ಸ್ ತುಂಬಿದೆ",hi:"{n} बॉक्स भरे"},stNone:{en:"No figures found",kn:"ಅಂಕಿಗಳು ಸಿಗಲಿಲ್ಲ",hi:"आँकड़े नहीं मिले"},
+stPw:{en:"Needs the password — AIS/26AS: PAN in small letters + date of birth (DDMMYYYY)",kn:"ಪಾಸ್‌ವರ್ಡ್ ಬೇಕು — AIS/26AS: ಸಣ್ಣ ಅಕ್ಷರದ PAN + ಜನ್ಮದಿನಾಂಕ (DDMMYYYY)",hi:"पासवर्ड चाहिए — AIS/26AS: छोटे अक्षरों में PAN + जन्मतिथि (DDMMYYYY)"},
+stErr:{en:"Couldn't read — add a photo of the page instead, or type the figures",kn:"ಓದಲಾಗಲಿಲ್ಲ — ಪುಟದ ಫೋಟೋ ಸೇರಿಸಿ ಅಥವಾ ಅಂಕಿ ಟೈಪ್ ಮಾಡಿ",hi:"पढ़ नहीं पाए — पेज की फ़ोटो जोड़ें या आँकड़े लिखें"},
+stKept:{en:"Kept for your reference",kn:"ನಿಮ್ಮ ಮಾಹಿತಿಗಾಗಿ ಇಟ್ಟಿದೆ",hi:"आपके संदर्भ के लिए रखा"},
+rd:{en:"Read again",kn:"ಮತ್ತೆ ಓದಿ",hi:"फिर पढ़ें"},
+needT:{en:"Keep these handy",kn:"ಇವುಗಳನ್ನು ಸಿದ್ಧವಾಗಿಡಿ",hi:"ये तैयार रखें"},
+incT:{en:"2 · Your income for the year",kn:"2 · ವರ್ಷದ ನಿಮ್ಮ ಆದಾಯ",hi:"2 · साल भर की आपकी आय"},incS:{en:"Yearly amounts in rupees. Leave blank what doesn't apply.",kn:"ವಾರ್ಷಿಕ ಮೊತ್ತ ರೂಪಾಯಿಯಲ್ಲಿ. ಅನ್ವಯಿಸದ್ದನ್ನು ಖಾಲಿ ಬಿಡಿ.",hi:"सालाना राशि रुपयों में। जो लागू न हो उसे ख़ाली छोड़ें।"},
+sal:{en:"Gross salary",kn:"ಒಟ್ಟು ಸಂಬಳ",hi:"कुल वेतन"},salH:{en:"Form 16 Part B: \"Gross Salary\" total, including HRA and all allowances",kn:"Form 16 Part B: \"Gross Salary\" ಮೊತ್ತ, HRA ಮತ್ತು ಎಲ್ಲಾ ಭತ್ಯೆ ಸೇರಿ",hi:"Form 16 Part B: \"Gross Salary\" कुल, HRA और सभी भत्तों सहित"},
+pen:{en:"Pension",kn:"ಪಿಂಚಣಿ",hi:"पेंशन"},penH:{en:"Your own pension (not family pension)",kn:"ನಿಮ್ಮ ಸ್ವಂತ ಪಿಂಚಣಿ (ಕುಟುಂಬ ಪಿಂಚಣಿ ಅಲ್ಲ)",hi:"आपकी अपनी पेंशन (पारिवारिक पेंशन नहीं)"},
+fpen:{en:"Family pension",kn:"ಕುಟುಂಬ ಪಿಂಚಣಿ",hi:"पारिवारिक पेंशन"},
+intSb:{en:"Savings account interest",kn:"ಉಳಿತಾಯ ಖಾತೆ ಬಡ್ಡಿ",hi:"बचत खाते का ब्याज"},
+intFd:{en:"FD / RD / post office interest",kn:"FD / RD / ಅಂಚೆ ಕಚೇರಿ ಬಡ್ಡಿ",hi:"FD / RD / डाकघर ब्याज"},intFdH:{en:"From AIS or the bank's interest certificate",kn:"AIS ಅಥವಾ ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ ಪ್ರಮಾಣಪತ್ರದಿಂದ",hi:"AIS या बैंक के ब्याज प्रमाणपत्र से"},
+oth:{en:"Other income",kn:"ಇತರ ಆದಾಯ",hi:"अन्य आय"},othH:{en:"Dividends and other income taxed at normal rates",kn:"ಲಾಭಾಂಶ ಮತ್ತು ಸಾಮಾನ್ಯ ದರದಲ್ಲಿ ತೆರಿಗೆಯಾಗುವ ಇತರ ಆದಾಯ",hi:"लाभांश और सामान्य दर पर टैक्स वाली अन्य आय"},
+hpT:{en:"A house you rent out",kn:"ಬಾಡಿಗೆಗೆ ಕೊಟ್ಟ ಮನೆ",hi:"किराये पर दिया घर"},
+rentIn:{en:"Rent received (year)",kn:"ಬಂದ ಬಾಡಿಗೆ (ವರ್ಷಕ್ಕೆ)",hi:"मिला किराया (साल का)"},mtax:{en:"Property tax paid on it",kn:"ಅದರ ಆಸ್ತಿ ತೆರಿಗೆ",hi:"उस पर दिया संपत्ति कर"},hlLet:{en:"Home loan interest on that house",kn:"ಆ ಮನೆಯ ಗೃಹ ಸಾಲದ ಬಡ್ಡಿ",hi:"उस घर के होम लोन का ब्याज"},
+oldT:{en:"3 · Savings and deductions",kn:"3 · ಉಳಿತಾಯ ಮತ್ತು ಕಡಿತಗಳು",hi:"3 · बचत और कटौतियाँ"},oldS:{en:"Most of these count only in the old regime. Employer's NPS counts in both.",kn:"ಇವುಗಳಲ್ಲಿ ಹೆಚ್ಚಿನವು ಹಳೆಯ ಪದ್ಧತಿಯಲ್ಲಿ ಮಾತ್ರ. ಉದ್ಯೋಗದಾತರ NPS ಎರಡರಲ್ಲೂ.",hi:"इनमें से ज़्यादातर सिर्फ़ पुरानी व्यवस्था में गिनी जाती हैं। नियोक्ता का NPS दोनों में।"},
+basic:{en:"Basic + DA (year)",kn:"ಮೂಲ ವೇತನ + DA (ವರ್ಷ)",hi:"बेसिक + DA (साल)"},basicH:{en:"From your payslip; used for HRA and employer NPS limits",kn:"ಪೇಸ್ಲಿಪ್‌ನಿಂದ; HRA ಮತ್ತು NPS ಮಿತಿಗೆ ಬೇಕು",hi:"पे-स्लिप से; HRA और NPS सीमा के लिए"},
+hra:{en:"HRA received (year)",kn:"ಬಂದ HRA (ವರ್ಷ)",hi:"मिला HRA (साल)"},rent:{en:"Rent you paid (year)",kn:"ನೀವು ಕೊಟ್ಟ ಬಾಡಿಗೆ (ವರ್ಷ)",hi:"आपने दिया किराया (साल)"},city:{en:"City you live in",kn:"ನೀವು ವಾಸಿಸುವ ನಗರ",hi:"आप किस शहर में रहते हैं"},
+c4:{en:"Delhi, Mumbai, Kolkata, Chennai",kn:"ದೆಹಲಿ, ಮುಂಬೈ, ಕೋಲ್ಕತ್ತಾ, ಚೆನ್ನೈ",hi:"दिल्ली, मुंबई, कोलकाता, चेन्नई"},cB:{en:"Bengaluru, Hyderabad, Pune, Ahmedabad",kn:"ಬೆಂಗಳೂರು, ಹೈದರಾಬಾದ್, ಪುಣೆ, ಅಹಮದಾಬಾದ್",hi:"बेंगलुरु, हैदराबाद, पुणे, अहमदाबाद"},cO:{en:"Any other city or town",kn:"ಬೇರೆ ಯಾವುದೇ ನಗರ ಅಥವಾ ಊರು",hi:"कोई और शहर या कस्बा"},
+ptax:{en:"Professional tax",kn:"ವೃತ್ತಿ ತೆರಿಗೆ",hi:"प्रोफ़ेशनल टैक्स"},
+d80c:{en:"80C: PF, PPF, LIC, ELSS, school fees, home loan principal",kn:"80C: PF, PPF, LIC, ELSS, ಶಾಲಾ ಶುಲ್ಕ, ಗೃಹ ಸಾಲದ ಅಸಲು",hi:"80C: PF, PPF, LIC, ELSS, स्कूल फ़ीस, होम लोन मूलधन"},d80cH:{en:"Total of all; max ₹1,50,000 counts",kn:"ಎಲ್ಲದರ ಮೊತ್ತ; ಗರಿಷ್ಠ ₹1,50,000",hi:"सबका जोड़; अधिकतम ₹1,50,000"},
+d80ccd1b:{en:"Your own extra NPS",kn:"ನಿಮ್ಮ ಹೆಚ್ಚುವರಿ NPS",hi:"आपका अतिरिक्त NPS"},
+dEmpNps:{en:"Employer's NPS contribution",kn:"ಉದ್ಯೋಗದಾತರ NPS ಕೊಡುಗೆ",hi:"नियोक्ता का NPS योगदान"},dEmpNpsH:{en:"Counts in both regimes (up to 14% / 10% of Basic + DA)",kn:"ಎರಡೂ ಪದ್ಧತಿಯಲ್ಲಿ (ಮೂಲ+DA ಯ 14% / 10% ವರೆಗೆ)",hi:"दोनों व्यवस्था में (बेसिक+DA का 14% / 10% तक)"},
+d80dSelf:{en:"Health insurance: you and family",kn:"ಆರೋಗ್ಯ ವಿಮೆ: ನೀವು ಮತ್ತು ಕುಟುಂಬ",hi:"स्वास्थ्य बीमा: आप और परिवार"},d80dPar:{en:"Health insurance: parents",kn:"ಆರೋಗ್ಯ ವಿಮೆ: ತಂದೆ-ತಾಯಿ",hi:"स्वास्थ्य बीमा: माता-पिता"},parSr:{en:"Parents are 60+",kn:"ತಂದೆ-ತಾಯಿ 60+",hi:"माता-पिता 60+"},
+hlSelf:{en:"Home loan interest: house you live in",kn:"ಗೃಹ ಸಾಲದ ಬಡ್ಡಿ: ನೀವು ವಾಸಿಸುವ ಮನೆ",hi:"होम लोन ब्याज: जिस घर में रहते हैं"},
+d80e:{en:"Education loan interest",kn:"ಶಿಕ್ಷಣ ಸಾಲದ ಬಡ್ಡಿ",hi:"एजुकेशन लोन का ब्याज"},d80g:{en:"Donations (deductible amount)",kn:"ದೇಣಿಗೆ (ಕಡಿತವಾಗುವ ಮೊತ್ತ)",hi:"दान (कटौती योग्य राशि)"},d80gH:{en:"As on the receipt: 100% or 50% of what you gave",kn:"ರಸೀದಿಯಂತೆ: ಕೊಟ್ಟದ್ದರ 100% ಅಥವಾ 50%",hi:"रसीद के अनुसार: दिए का 100% या 50%"},
+dOth:{en:"Other deductions",kn:"ಇತರ ಕಡಿತಗಳು",hi:"अन्य कटौतियाँ"},
+xoT:{en:"5 · Other income (rough estimate)",kn:"5 · ಇತರ ಆದಾಯ (ಸುಮಾರು ಅಂದಾಜು)",hi:"5 · अन्य आय (मोटा अनुमान)"},
+xoS:{en:"Fill only what applies. Use the totals for the year from your broker's capital gains statement, the AIS, or your own accounts.",kn:"ಅನ್ವಯವಾಗುವುದನ್ನು ಮಾತ್ರ ತುಂಬಿ. ನಿಮ್ಮ ಬ್ರೋಕರ್‌ನ ಬಂಡವಾಳ ಲಾಭದ ವರದಿ, AIS ಅಥವಾ ನಿಮ್ಮ ಲೆಕ್ಕದಿಂದ ವರ್ಷದ ಒಟ್ಟು ಮೊತ್ತ ಬಳಸಿ.",hi:"सिर्फ़ जो लागू हो वही भरें। ब्रोकर की कैपिटल गेन रिपोर्ट, AIS या अपने हिसाब से साल का कुल इस्तेमाल करें।"},
+stcgEq:{en:"Short-term gain: shares / equity mutual funds",kn:"ಅಲ್ಪಾವಧಿ ಲಾಭ: ಷೇರು / ಈಕ್ವಿಟಿ ಮ್ಯೂಚುವಲ್ ಫಂಡ್",hi:"अल्पकालिक लाभ: शेयर / इक्विटी म्यूचुअल फ़ंड"},
+stcgEqH:{en:"Sold within 12 months. Taxed at 20%.",kn:"12 ತಿಂಗಳೊಳಗೆ ಮಾರಿದ್ದು. 20% ತೆರಿಗೆ.",hi:"12 महीने के अंदर बेचा। 20% टैक्स।"},
+ltcgEq:{en:"Long-term gain: shares / equity mutual funds",kn:"ದೀರ್ಘಾವಧಿ ಲಾಭ: ಷೇರು / ಈಕ್ವಿಟಿ ಮ್ಯೂಚುವಲ್ ಫಂಡ್",hi:"दीर्घकालिक लाभ: शेयर / इक्विटी म्यूचुअल फ़ंड"},
+ltcgEqH:{en:"Held over 12 months. First ₹1.25 lakh free, then 12.5%.",kn:"12 ತಿಂಗಳಿಗಿಂತ ಹೆಚ್ಚು ಇಟ್ಟದ್ದು. ಮೊದಲ ₹1.25 ಲಕ್ಷ ಉಚಿತ, ನಂತರ 12.5%.",hi:"12 महीने से ज़्यादा रखा। पहले ₹1.25 लाख माफ़, फिर 12.5%।"},
+ltcgOth:{en:"Long-term gain: property, gold, other assets",kn:"ದೀರ್ಘಾವಧಿ ಲಾಭ: ಆಸ್ತಿ, ಚಿನ್ನ, ಇತರ ಆಸ್ತಿಗಳು",hi:"दीर्घकालिक लाभ: प्रॉपर्टी, सोना, अन्य संपत्ति"},
+ltcgOthH:{en:"Held over 24 months. Taxed at 12.5% (no indexation).",kn:"24 ತಿಂಗಳಿಗಿಂತ ಹೆಚ್ಚು ಇಟ್ಟದ್ದು. 12.5% ತೆರಿಗೆ (ಇಂಡೆಕ್ಸೇಶನ್ ಇಲ್ಲದೆ).",hi:"24 महीने से ज़्यादा रखा। 12.5% टैक्स (इंडेक्सेशन के बिना)।"},
+stcgOth:{en:"Short-term gain: other assets and debt funds",kn:"ಅಲ್ಪಾವಧಿ ಲಾಭ: ಇತರ ಆಸ್ತಿ ಮತ್ತು ಡೆಟ್ ಫಂಡ್",hi:"अल्पकालिक लाभ: अन्य संपत्ति और डेट फ़ंड"},
+stcgOthH:{en:"Property or gold sold within 24 months, and debt funds bought after March 2023. Added to your normal income.",kn:"24 ತಿಂಗಳೊಳಗೆ ಮಾರಿದ ಆಸ್ತಿ ಅಥವಾ ಚಿನ್ನ, ಮತ್ತು ಮಾರ್ಚ್ 2023 ರ ನಂತರ ಕೊಂಡ ಡೆಟ್ ಫಂಡ್. ನಿಮ್ಮ ಸಾಮಾನ್ಯ ಆದಾಯಕ್ಕೆ ಸೇರುತ್ತದೆ.",hi:"24 महीने के अंदर बेची प्रॉपर्टी या सोना, और मार्च 2023 के बाद ख़रीदे डेट फ़ंड। सामान्य आय में जुड़ता है।"},
+biz:{en:"Business / profession profit",kn:"ವ್ಯಾಪಾರ / ವೃತ್ತಿ ಲಾಭ",hi:"व्यापार / पेशे का मुनाफ़ा"},
+bizH:{en:"Profit after expenses. Small business on the simple scheme: 6% of digital receipts and 8% of cash receipts; professionals: 50% of receipts.",kn:"ಖರ್ಚಿನ ನಂತರದ ಲಾಭ. ಸರಳ ಯೋಜನೆಯ ಸಣ್ಣ ವ್ಯಾಪಾರ: ಡಿಜಿಟಲ್ ಸ್ವೀಕೃತಿಯ 6%, ನಗದಿನ 8%; ವೃತ್ತಿಪರರು: ಸ್ವೀಕೃತಿಯ 50%.",hi:"ख़र्च के बाद मुनाफ़ा। सरल योजना वाले छोटे व्यापार: डिजिटल प्राप्ति का 6%, नकद का 8%; पेशेवर: प्राप्ति का 50%।"},
+vda:{en:"Crypto / virtual digital asset gain",kn:"ಕ್ರಿಪ್ಟೋ / ವರ್ಚುವಲ್ ಡಿಜಿಟಲ್ ಆಸ್ತಿ ಲಾಭ",hi:"क्रिप्टो / वर्चुअल डिजिटल एसेट लाभ"},
+vdaH:{en:"Flat 30%; losses cannot be set off.",kn:"ನೇರ 30%; ನಷ್ಟವನ್ನು ಹೊಂದಿಸಲು ಆಗುವುದಿಲ್ಲ.",hi:"सीधा 30%; नुक़सान घटाया नहीं जा सकता।"},
+lateL:{en:"FY 2025-26 return not filed yet: add the late fee and rough interest",kn:"FY 2025-26 ರಿಟರ್ನ್ ಇನ್ನೂ ಸಲ್ಲಿಸಿಲ್ಲ: ತಡ ಶುಲ್ಕ ಮತ್ತು ಸುಮಾರು ಬಡ್ಡಿ ಸೇರಿಸಿ",hi:"FY 2025-26 रिटर्न अभी नहीं भरा: लेट फ़ीस और अनुमानित ब्याज जोड़ें"},
+xoN:{en:"This part is a rough estimate. It does not use indexation (for property bought before 23 July 2024 you may pay less, ask a CA), and does not handle losses or foreign income. Interest is estimated at 1% a month.",kn:"ಈ ಭಾಗ ಸುಮಾರು ಅಂದಾಜು. ಇದು ಇಂಡೆಕ್ಸೇಶನ್ ಬಳಸುವುದಿಲ್ಲ (23 ಜುಲೈ 2024 ಕ್ಕಿಂತ ಮೊದಲು ಕೊಂಡ ಆಸ್ತಿಗೆ ಕಡಿಮೆ ತೆರಿಗೆ ಆಗಬಹುದು, CA ಕೇಳಿ), ನಷ್ಟ ಅಥವಾ ವಿದೇಶಿ ಆದಾಯವನ್ನು ಲೆಕ್ಕಿಸುವುದಿಲ್ಲ. ಬಡ್ಡಿಯನ್ನು ತಿಂಗಳಿಗೆ 1% ಎಂದು ಅಂದಾಜಿಸಲಾಗಿದೆ.",hi:"यह हिस्सा मोटा अनुमान है। इसमें इंडेक्सेशन नहीं है (23 जुलाई 2024 से पहले ख़रीदी प्रॉपर्टी पर टैक्स कम हो सकता है, CA से पूछें), और नुक़सान या विदेशी आय नहीं गिनी जाती। ब्याज 1% महीना मानकर।"},
+tBiz:{en:"Business / profession profit",kn:"ವ್ಯಾಪಾರ / ವೃತ್ತಿ ಲಾಭ",hi:"व्यापार / पेशे का मुनाफ़ा"},
+tSpec:{en:"Capital gains and crypto at special rates",kn:"ವಿಶೇಷ ದರದ ಬಂಡವಾಳ ಲಾಭ ಮತ್ತು ಕ್ರಿಪ್ಟೋ",hi:"विशेष दर वाले कैपिटल गेन और क्रिप्टो"},
+tLate:{en:"Late fee and interest (rough)",kn:"ತಡ ಶುಲ್ಕ ಮತ್ತು ಬಡ್ಡಿ (ಅಂದಾಜು)",hi:"लेट फ़ीस और ब्याज (अनुमान)"},
+f2b:{en:"ITR-2: you have capital gains (shares, mutual funds, property, gold or crypto).",kn:"ITR-2: ನಿಮಗೆ ಬಂಡವಾಳ ಲಾಭ ಇದೆ (ಷೇರು, ಮ್ಯೂಚುವಲ್ ಫಂಡ್, ಆಸ್ತಿ, ಚಿನ್ನ ಅಥವಾ ಕ್ರಿಪ್ಟೋ).",hi:"ITR-2: आपके पास कैपिटल गेन है (शेयर, म्यूचुअल फ़ंड, प्रॉपर्टी, सोना या क्रिप्टो)।"},
+f3:{en:"ITR-3, or ITR-4 (Sugam) if you use the simple presumptive scheme: you have business or professional income.",kn:"ITR-3, ಅಥವಾ ಸರಳ ಊಹಾತ್ಮಕ ಯೋಜನೆ ಬಳಸಿದರೆ ITR-4 (ಸುಗಮ್): ನಿಮಗೆ ವ್ಯಾಪಾರ ಅಥವಾ ವೃತ್ತಿ ಆದಾಯ ಇದೆ.",hi:"ITR-3, या सरल अनुमानित योजना हो तो ITR-4 (सुगम): आपकी व्यापार या पेशे की आय है।"},
+paidT:{en:"4 · Tax already paid",kn:"4 · ಈಗಾಗಲೇ ಕಟ್ಟಿದ ತೆರಿಗೆ",hi:"4 · पहले से दिया टैक्स"},paidS:{en:"From Form 16 Part A and AIS / 26AS.",kn:"Form 16 Part A ಮತ್ತು AIS / 26AS ನಿಂದ.",hi:"Form 16 Part A और AIS / 26AS से।"},
+tdsSal:{en:"TDS on salary / pension",kn:"ಸಂಬಳ / ಪಿಂಚಣಿ ಮೇಲಿನ TDS",hi:"वेतन / पेंशन पर TDS"},tdsSalH:{en:"Form 16 Part A: total tax deducted",kn:"Form 16 Part A: ಕಡಿತ ಮಾಡಿದ ಒಟ್ಟು ತೆರಿಗೆ",hi:"Form 16 Part A: कुल काटा गया टैक्स"},
+tdsOth:{en:"Other TDS (bank interest etc.)",kn:"ಇತರ TDS (ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ ಇತ್ಯಾದಿ)",hi:"अन्य TDS (बैंक ब्याज आदि)"},tdsOthH:{en:"AIS / 26AS, excluding salary",kn:"AIS / 26AS, ಸಂಬಳ ಹೊರತುಪಡಿಸಿ",hi:"AIS / 26AS, वेतन छोड़कर"},
+adv:{en:"Advance / self-assessment tax paid",kn:"ಮುಂಗಡ / ಸ್ವಯಂ-ಮೌಲ್ಯಮಾಪನ ತೆರಿಗೆ",hi:"अग्रिम / स्व-मूल्यांकन टैक्स"},
+clr:{en:"Clear all",kn:"ಎಲ್ಲ ಅಳಿಸಿ",hi:"सब मिटाएँ"},ex:{en:"Show example",kn:"ಉದಾಹರಣೆ ತೋರಿಸಿ",hi:"उदाहरण दिखाएँ"},
+exN:{en:"The figures shown at first are an example of a salaried person in Bengaluru — replace them with yours.",kn:"ಮೊದಲು ಕಾಣುವ ಅಂಕಿಗಳು ಬೆಂಗಳೂರಿನ ಒಬ್ಬ ಸಂಬಳದಾರರ ಉದಾಹರಣೆ — ನಿಮ್ಮದರಿಂದ ಬದಲಿಸಿ.",hi:"शुरू में दिखे आँकड़े बेंगलुरु के एक वेतनभोगी का उदाहरण हैं — अपने आँकड़ों से बदलें।"},
+rkRef:{en:"Your refund (better regime)",kn:"ನಿಮ್ಮ ರಿಫಂಡ್ (ಉತ್ತಮ ಪದ್ಧತಿ)",hi:"आपका रिफ़ंड (बेहतर व्यवस्था)"},rkPay:{en:"Tax still to pay (better regime)",kn:"ಇನ್ನೂ ಕಟ್ಟಬೇಕಾದ ತೆರಿಗೆ (ಉತ್ತಮ ಪದ್ಧತಿ)",hi:"अभी देना बाक़ी टैक्स (बेहतर व्यवस्था)"},rkZero:{en:"Nothing to pay, nothing to get back",kn:"ಕಟ್ಟಬೇಕಾದ್ದೂ ಇಲ್ಲ, ಬರಬೇಕಾದ್ದೂ ಇಲ್ಲ",hi:"न देना है, न वापस मिलना है"},
+vdNew:{en:"The new regime saves you {s}.",kn:"ಹೊಸ ಪದ್ಧತಿಯಲ್ಲಿ {s} ಉಳಿತಾಯ.",hi:"नई व्यवस्था से {s} बचत।"},vdOld:{en:"The old regime saves you {s} — choose it when you file.",kn:"ಹಳೆಯ ಪದ್ಧತಿಯಲ್ಲಿ {s} ಉಳಿತಾಯ — ಫೈಲ್ ಮಾಡುವಾಗ ಅದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.",hi:"पुरानी व्यवस्था से {s} बचत — फ़ाइल करते समय इसे चुनें।"},vdSame:{en:"Both regimes give the same tax.",kn:"ಎರಡೂ ಪದ್ಧತಿಯಲ್ಲಿ ತೆರಿಗೆ ಒಂದೇ.",hi:"दोनों व्यवस्था में टैक्स बराबर।"},
+rNew:{en:"New regime",kn:"ಹೊಸ ಪದ್ಧತಿ",hi:"नई व्यवस्था"},rOld:{en:"Old regime",kn:"ಹಳೆಯ ಪದ್ಧತಿ",hi:"पुरानी व्यवस्था"},paidLine:{en:"Red line = tax already paid",kn:"ಕೆಂಪು ಗೆರೆ = ಈಗಾಗಲೇ ಕಟ್ಟಿದ ತೆರಿಗೆ",hi:"लाल लाइन = पहले से दिया टैक्स"},
+tSal:{en:"Salary / pension after deductions",kn:"ಕಡಿತದ ನಂತರ ಸಂಬಳ / ಪಿಂಚಣಿ",hi:"कटौती के बाद वेतन / पेंशन"},tHp:{en:"House property",kn:"ಮನೆ ಆಸ್ತಿ",hi:"मकान संपत्ति"},tOth:{en:"Interest and other income",kn:"ಬಡ್ಡಿ ಮತ್ತು ಇತರ ಆದಾಯ",hi:"ब्याज और अन्य आय"},tGti:{en:"Gross total income",kn:"ಒಟ್ಟು ಆದಾಯ",hi:"सकल कुल आय"},tDed:{en:"Deductions (80C, 80D…)",kn:"ಕಡಿತಗಳು (80C, 80D…)",hi:"कटौतियाँ (80C, 80D…)"},tTi:{en:"Taxable income",kn:"ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಆದಾಯ",hi:"कर योग्य आय"},tTax:{en:"Tax on it",kn:"ಅದರ ಮೇಲೆ ತೆರಿಗೆ",hi:"उस पर टैक्स"},tReb:{en:"Rebate (87A)",kn:"ರಿಯಾಯಿತಿ (87A)",hi:"छूट (87A)"},tSur:{en:"Surcharge",kn:"ಸರ್‌ಚಾರ್ಜ್",hi:"सरचार्ज"},tCess:{en:"Cess 4%",kn:"ಸೆಸ್ 4%",hi:"सेस 4%"},tTot:{en:"Total tax for the year",kn:"ವರ್ಷದ ಒಟ್ಟು ತೆರಿಗೆ",hi:"साल का कुल टैक्स"},tPaid:{en:"Already paid (TDS etc.)",kn:"ಈಗಾಗಲೇ ಕಟ್ಟಿದ್ದು (TDS ಇತ್ಯಾದಿ)",hi:"पहले से दिया (TDS आदि)"},tNet:{en:"Refund (+) / to pay (−)",kn:"ರಿಫಂಡ್ (+) / ಕಟ್ಟಬೇಕು (−)",hi:"रिफ़ंड (+) / देना है (−)"},
+cp:{en:"Copy summary",kn:"ಸಾರಾಂಶ ನಕಲಿಸಿ",hi:"सारांश कॉपी करें"},copied:{en:"Copied",kn:"ನಕಲಾಯಿತು",hi:"कॉपी हुआ"},
+iForm:{en:"Which return form",kn:"ಯಾವ ರಿಟರ್ನ್ ಫಾರ್ಮ್",hi:"कौन सा रिटर्न फ़ॉर्म"},
+f1:{en:"ITR-1 (Sahaj) should fit: income up to ₹50 lakh from salary/pension, one house and interest. If you also have capital gains (shares, mutual funds, property), foreign assets, more than one house or are a company director, use ITR-2.",kn:"ITR-1 (ಸಹಜ್) ಸಾಕು: ಸಂಬಳ/ಪಿಂಚಣಿ, ಒಂದು ಮನೆ ಮತ್ತು ಬಡ್ಡಿಯಿಂದ ₹50 ಲಕ್ಷದವರೆಗೆ ಆದಾಯ. ಷೇರು, ಮ್ಯೂಚುವಲ್ ಫಂಡ್, ಆಸ್ತಿ ಮಾರಾಟದ ಲಾಭ, ವಿದೇಶಿ ಆಸ್ತಿ, ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಮನೆ, ಅಥವಾ ಕಂಪನಿ ನಿರ್ದೇಶಕರಾಗಿದ್ದರೆ ITR-2.",hi:"ITR-1 (सहज) चलेगा: वेतन/पेंशन, एक घर और ब्याज से ₹50 लाख तक की आय। अगर शेयर, म्यूचुअल फ़ंड या संपत्ति बिक्री से मुनाफ़ा, विदेशी संपत्ति, एक से ज़्यादा घर हैं या आप कंपनी डायरेक्टर हैं, तो ITR-2।"},
+f2:{en:"ITR-2: your income is above ₹50 lakh or you have more than one house.",kn:"ITR-2: ನಿಮ್ಮ ಆದಾಯ ₹50 ಲಕ್ಷಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಥವಾ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಮನೆ ಇದೆ.",hi:"ITR-2: आपकी आय ₹50 लाख से ज़्यादा है या एक से ज़्यादा घर है।"},
+iDue:{en:"Dates for this year",kn:"ಈ ವರ್ಷದ ದಿನಾಂಕಗಳು",hi:"इस साल की तारीख़ें"},
+due25:{en:["The normal last date (31 July 2026) has passed.","Late return: file by 31 December 2026 ({d} days left). Late fee ₹5,000 (₹1,000 if total income is up to ₹5 lakh), plus 1% interest a month on any tax still due.","Already filed but made a mistake? Revise by 31 March 2027 (a fee applies after 31 December 2026).","Missed everything? An updated return (ITR-U) is possible later, with extra tax."],kn:["ಸಾಮಾನ್ಯ ಕೊನೆಯ ದಿನಾಂಕ (31 ಜುಲೈ 2026) ಮುಗಿದಿದೆ.","ತಡವಾದ ರಿಟರ್ನ್: 31 ಡಿಸೆಂಬರ್ 2026 ರೊಳಗೆ ({d} ದಿನ ಬಾಕಿ). ತಡ ಶುಲ್ಕ ₹5,000 (ಒಟ್ಟು ಆದಾಯ ₹5 ಲಕ್ಷದವರೆಗೆ ಇದ್ದರೆ ₹1,000), ಜೊತೆಗೆ ಬಾಕಿ ತೆರಿಗೆಗೆ ತಿಂಗಳಿಗೆ 1% ಬಡ್ಡಿ.","ಈಗಾಗಲೇ ಫೈಲ್ ಮಾಡಿ ತಪ್ಪಾಯಿತೇ? 31 ಮಾರ್ಚ್ 2027 ರೊಳಗೆ ತಿದ್ದುಪಡಿ ಮಾಡಿ (31 ಡಿಸೆಂಬರ್ 2026 ರ ನಂತರ ಶುಲ್ಕ).","ಎಲ್ಲಾ ದಿನಾಂಕ ತಪ್ಪಿತೇ? ನಂತರ ಹೆಚ್ಚುವರಿ ತೆರಿಗೆಯೊಂದಿಗೆ updated return (ITR-U) ಸಾಧ್ಯ."],hi:["सामान्य आख़िरी तारीख़ (31 जुलाई 2026) निकल चुकी है।","देर से रिटर्न: 31 दिसंबर 2026 तक भरें ({d} दिन बाक़ी)। लेट फ़ीस ₹5,000 (कुल आय ₹5 लाख तक हो तो ₹1,000), और बकाया टैक्स पर 1% महीना ब्याज।","पहले भर चुके और ग़लती हुई? 31 मार्च 2027 तक संशोधित करें (31 दिसंबर 2026 के बाद फ़ीस)।","सब तारीख़ें निकल गईं? बाद में अतिरिक्त टैक्स के साथ updated return (ITR-U) संभव है।"]},
+due26:{en:["Return for this year: by 31 July 2027 (ITR-1 / ITR-2).","{adv}","Under the new Income-tax Act 2025 (from 1 April 2026) section numbers changed, but these rates and limits stay the same."],kn:["ಈ ವರ್ಷದ ರಿಟರ್ನ್: 31 ಜುಲೈ 2027 ರೊಳಗೆ (ITR-1 / ITR-2).","{adv}","ಹೊಸ ಆದಾಯ ತೆರಿಗೆ ಕಾಯ್ದೆ 2025 (1 ಏಪ್ರಿಲ್ 2026 ರಿಂದ) ಅಡಿ ಸೆಕ್ಷನ್ ಸಂಖ್ಯೆಗಳು ಬದಲಾಗಿವೆ, ಆದರೆ ಈ ದರ ಮತ್ತು ಮಿತಿಗಳು ಒಂದೇ."],hi:["इस साल का रिटर्न: 31 जुलाई 2027 तक (ITR-1 / ITR-2)।","{adv}","नए आयकर अधिनियम 2025 (1 अप्रैल 2026 से) में धाराओं के नंबर बदले हैं, पर ये दरें और सीमाएँ वही हैं।"]},
+advY:{en:"Advance tax: you will owe {a} more than your TDS, so pay advance tax by {d} (total {c} paid by then) to avoid interest. Pay on incometax.gov.in → e-Pay Tax.",kn:"ಮುಂಗಡ ತೆರಿಗೆ: TDS ಗಿಂತ {a} ಹೆಚ್ಚು ಕಟ್ಟಬೇಕಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಬಡ್ಡಿ ತಪ್ಪಿಸಲು {d} ರೊಳಗೆ ಮುಂಗಡ ತೆರಿಗೆ ಕಟ್ಟಿ (ಅಲ್ಲಿಯವರೆಗೆ ಒಟ್ಟು {c}). incometax.gov.in → e-Pay Tax ನಲ್ಲಿ ಕಟ್ಟಿ.",hi:"अग्रिम टैक्स: आपको TDS से {a} ज़्यादा देना होगा, इसलिए ब्याज से बचने के लिए {d} तक अग्रिम टैक्स भरें (तब तक कुल {c})। incometax.gov.in → e-Pay Tax पर भरें।"},
+advN:{en:"Advance tax: not needed — your TDS covers almost all your tax (or you are 60+ with no business income).",kn:"ಮುಂಗಡ ತೆರಿಗೆ: ಬೇಕಿಲ್ಲ — ನಿಮ್ಮ TDS ಬಹುತೇಕ ಎಲ್ಲಾ ತೆರಿಗೆಯನ್ನು ಭರಿಸುತ್ತದೆ (ಅಥವಾ ನೀವು ವ್ಯಾಪಾರ ಆದಾಯವಿಲ್ಲದ 60+).",hi:"अग्रिम टैक्स: ज़रूरी नहीं — आपका TDS लगभग पूरा टैक्स भर देता है (या आप बिना व्यापार आय वाले 60+ हैं)।"},
+iNext:{en:"What to do next",kn:"ಮುಂದೇನು ಮಾಡಬೇಕು",hi:"आगे क्या करें"},
+next:{en:["Log in to incometax.gov.in and open AIS — check every income and TDS entry is right.","File for free on incometax.gov.in: most figures come pre-filled. Compare them with this page.","E-verify within 30 days (Aadhaar OTP is easiest).","Refunds come straight to your bank account — the Tax Department never sends links or asks for PIN/OTP. A \"refund\" SMS with a link is a scam."],kn:["incometax.gov.in ಗೆ ಲಾಗಿನ್ ಆಗಿ AIS ತೆರೆಯಿರಿ — ಪ್ರತಿ ಆದಾಯ ಮತ್ತು TDS ಸರಿಯಾಗಿದೆಯೇ ನೋಡಿ.","incometax.gov.in ನಲ್ಲಿ ಉಚಿತವಾಗಿ ಫೈಲ್ ಮಾಡಿ: ಹೆಚ್ಚಿನ ಅಂಕಿಗಳು ಮೊದಲೇ ತುಂಬಿರುತ್ತವೆ. ಈ ಪುಟದೊಂದಿಗೆ ಹೋಲಿಸಿ.","30 ದಿನಗಳೊಳಗೆ e-verify ಮಾಡಿ (ಆಧಾರ್ OTP ಸುಲಭ).","ರಿಫಂಡ್ ನೇರವಾಗಿ ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಬರುತ್ತದೆ — ತೆರಿಗೆ ಇಲಾಖೆ ಲಿಂಕ್ ಕಳುಹಿಸುವುದಿಲ್ಲ, PIN/OTP ಕೇಳುವುದಿಲ್ಲ. ಲಿಂಕ್ ಇರುವ \"ರಿಫಂಡ್\" SMS ಮೋಸ."],hi:["incometax.gov.in पर लॉग इन करके AIS खोलें — हर आय और TDS सही है या नहीं देखें।","incometax.gov.in पर मुफ़्त फ़ाइल करें: ज़्यादातर आँकड़े पहले से भरे मिलते हैं। इस पेज से मिलाएँ।","30 दिन में e-verify करें (आधार OTP सबसे आसान)।","रिफ़ंड सीधे आपके बैंक खाते में आता है — टैक्स विभाग कभी लिंक नहीं भेजता, न PIN/OTP माँगता है। लिंक वाला \"रिफ़ंड\" SMS धोखा है।"]},
+disc:{en:"An estimate for resident individuals. Salary, pension, houses, interest and deductions are calculated in detail; capital gains, business income, crypto and late-filing interest are a rough estimate. Foreign income and losses are not covered. Not tax advice: for complex cases ask a chartered accountant. Rates checked against incometaxindia.gov.in in December 2026; nothing you enter is saved.",kn:"ನಿವಾಸಿ ವ್ಯಕ್ತಿಗಳಿಗೆ ಅಂದಾಜು. ಸಂಬಳ, ಪಿಂಚಣಿ, ಮನೆ, ಬಡ್ಡಿ ಮತ್ತು ಕಡಿತಗಳನ್ನು ವಿವರವಾಗಿ ಲೆಕ್ಕಿಸಲಾಗುತ್ತದೆ; ಬಂಡವಾಳ ಲಾಭ, ವ್ಯಾಪಾರ ಆದಾಯ, ಕ್ರಿಪ್ಟೋ ಮತ್ತು ತಡ ಸಲ್ಲಿಕೆಯ ಬಡ್ಡಿ ಸುಮಾರು ಅಂದಾಜು. ವಿದೇಶಿ ಆದಾಯ ಮತ್ತು ನಷ್ಟ ಒಳಗೊಂಡಿಲ್ಲ. ತೆರಿಗೆ ಸಲಹೆ ಅಲ್ಲ: ಜಟಿಲ ಪ್ರಕರಣಗಳಿಗೆ ಚಾರ್ಟರ್ಡ್ ಅಕೌಂಟೆಂಟ್ ಕೇಳಿ. ದರಗಳನ್ನು ಡಿಸೆಂಬರ್ 2026 ರಲ್ಲಿ incometaxindia.gov.in ನೊಂದಿಗೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ; ನೀವು ನಮೂದಿಸುವುದನ್ನು ಉಳಿಸುವುದಿಲ್ಲ.",hi:"निवासी व्यक्तियों के लिए अनुमान। वेतन, पेंशन, मकान, ब्याज और कटौतियाँ विस्तार से गिनी जाती हैं; कैपिटल गेन, व्यापार आय, क्रिप्टो और देर से भरने का ब्याज मोटा अनुमान है। विदेशी आय और नुक़सान शामिल नहीं। टैक्स सलाह नहीं: जटिल मामलों में चार्टर्ड अकाउंटेंट से पूछें। दरें दिसंबर 2026 में incometaxindia.gov.in से जाँची गईं; आपकी भरी जानकारी सेव नहीं होती।"},
+back:{en:"← Scam checker (Idu Mosa-na?)",kn:"← ಮೋಸ ಪರಿಶೀಲಕ (ಇದು ಮೋಸನಾ?)",hi:"← धोखा जाँच (इदु मोसना?)"},
+need:{en:["Form 16 from each employer (Part A and B)","AIS and Form 26AS (incometax.gov.in → AIS)","Bank interest certificates (savings, FD)","Rent receipts and landlord's PAN if rent is over ₹1 lakh a year","80C proofs: PF, PPF, LIC, ELSS, school fee receipts","Health insurance premium receipts","Home loan interest certificate","Pension certificate (pensioners)"],kn:["ಪ್ರತಿ ಉದ್ಯೋಗದಾತರ Form 16 (Part A ಮತ್ತು B)","AIS ಮತ್ತು Form 26AS (incometax.gov.in → AIS)","ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ ಪ್ರಮಾಣಪತ್ರ (ಉಳಿತಾಯ, FD)","ಬಾಡಿಗೆ ರಸೀದಿ; ವರ್ಷಕ್ಕೆ ₹1 ಲಕ್ಷ ಮೀರಿದರೆ ಮಾಲೀಕರ PAN","80C ಪುರಾವೆ: PF, PPF, LIC, ELSS, ಶಾಲಾ ಶುಲ್ಕ ರಸೀದಿ","ಆರೋಗ್ಯ ವಿಮೆ ಪ್ರೀಮಿಯಂ ರಸೀದಿ","ಗೃಹ ಸಾಲದ ಬಡ್ಡಿ ಪ್ರಮಾಣಪತ್ರ","ಪಿಂಚಣಿ ಪ್ರಮಾಣಪತ್ರ (ಪಿಂಚಣಿದಾರರು)"],hi:["हर नियोक्ता का Form 16 (Part A और B)","AIS और Form 26AS (incometax.gov.in → AIS)","बैंक ब्याज प्रमाणपत्र (बचत, FD)","किराये की रसीदें; साल में ₹1 लाख से ज़्यादा हो तो मकान मालिक का PAN","80C के सबूत: PF, PPF, LIC, ELSS, स्कूल फ़ीस रसीद","स्वास्थ्य बीमा प्रीमियम रसीद","होम लोन ब्याज प्रमाणपत्र","पेंशन प्रमाणपत्र (पेंशनर)"]}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]??"");
+const R=n=>"₹"+Math.round(Math.abs(n)).toLocaleString("en-IN");
+const IDS=["stcgEq","ltcgEq","ltcgOth","stcgOth","biz","vda","sal","pen","fpen","intSb","intFd","oth","rentIn","mtax","hlLet","basic","hra","rent","ptax","d80c","d80ccd1b","dEmpNps","d80dSelf","d80dPar","hlSelf","d80e","d80g","dOth","tdsSal","tdsOth","adv"];
+const EX={sal:1450000,basic:640000,hra:256000,rent:300000,ptax:2400,intSb:9000,intFd:42000,d80c:150000,d80dSelf:24000,d80dPar:30000,dEmpNps:0,tdsSal:96000,tdsOth:4200};
+let lang="kn",yr="2025-26",age=0,city="B",isEx=true,sample=null,imgOK=false;
+try{const l=localStorage.getItem("idu-lang");if(["kn","hi","en"].includes(l))lang=l}catch(e){}
+const num=id=>{const v=parseFloat(String($(id).value).replace(/[,₹\s]/g,""));return isFinite(v)&&v>0?v:0};
+const NEW=[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
+const OLD={0:[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]],60:[[300000,0],[500000,.05],[1000000,.20],[Infinity,.30]],80:[[500000,0],[1000000,.20],[Infinity,.30]]};
+const slab=(x,S)=>{let t=0,lo=0;for(const [hi,r] of S){if(x>lo)t+=(Math.min(x,hi)-lo)*r;lo=hi}return t};
+function surch(ti,tax,S,isNew){
+  const L=isNew?[[5e6,.10],[1e7,.15],[2e7,.25]]:[[5e6,.10],[1e7,.15],[2e7,.25],[5e7,.37]];
+  let i=-1;L.forEach((x,j)=>{if(ti>x[0])i=j});if(i<0)return 0;
+  const [T,r]=L[i],pr=i?L[i-1][1]:0,sc=tax*r,cap=slab(T,S)*(1+pr)+(ti-T);
+  return Math.max(0,Math.min(sc,cap-tax));
+}
+function calc(isNew){
+  const g=num,a=age;
+  const sal=g("sal"),pen=g("pen"),basic=g("basic");
+  const std=Math.min(sal+pen,isNew?75000:50000);
+  let hraEx=0;
+  if(!isNew&&g("hra")&&g("rent")&&basic){const rate=(city==="4"||(city==="B"&&yr==="2026-27"))?.5:.4;hraEx=Math.max(0,Math.min(g("hra"),g("rent")-.1*basic,rate*basic))}
+  const salInc=Math.max(0,sal+pen-std-hraEx-(isNew?0:Math.min(g("ptax"),2500)));
+  const fp=g("fpen"),fpNet=fp-Math.min(fp/3,isNew?25000:15000);
+  const nav=Math.max(0,g("rentIn")-g("mtax")),let_=nav*.7-g("hlLet");
+  const hp=isNew?Math.max(0,let_):Math.max(-200000,let_-Math.min(g("hlSelf"),200000));
+  const othInc=g("intSb")+g("intFd")+g("oth")+fpNet+g("stcgOth");const biz=g("biz");
+  const gtiN=Math.max(0,salInc+hp+othInc+biz);
+  const sE=g("stcgEq"),lE=Math.max(0,g("ltcgEq")-125000),lO=g("ltcgOth"),vd=g("vda"),spec=sE+lE+lO+vd;
+  const gti=gtiN+spec;
+  const npsE=basic?Math.min(g("dEmpNps"),(isNew?.14:.10)*basic):g("dEmpNps");
+  let ded=npsE;
+  if(!isNew){ded+=Math.min(g("d80c"),150000)+Math.min(g("d80ccd1b"),50000)+Math.min(g("d80dSelf"),a>=60?50000:25000)+Math.min(g("d80dPar"),$("parSr").checked?50000:25000)+g("d80e")+g("d80g")+g("dOth")+(a>=60?Math.min(g("intSb")+g("intFd"),50000):Math.min(g("intSb"),10000))}
+  ded=Math.min(ded,gtiN);
+  const tiN=Math.max(0,gtiN-ded),S=isNew?NEW:OLD[a];
+  const ti=Math.round((tiN+spec)/10)*10;
+  const exL=S[0][0];let un=Math.max(0,exL-tiN);const use=x=>{const u=Math.min(un,x);un-=u;return x-u};
+  const sET=use(sE),lET=use(lE),lOT=use(lO);
+  const taxN=slab(tiN,S),taxS=sET*.20+lET*.125+lOT*.125+vd*.30;
+  const tax=taxN+taxS;
+  let reb=0;
+  if(isNew){if(ti<=1200000)reb=Math.min(taxN,60000);else if(!spec&&tax>ti-1200000)reb=tax-(ti-1200000)}else if(ti<=500000)reb=Math.min(taxN+sET*.20,12500);
+  const t1=tax-reb,sc=surch(ti,t1,S,isNew),cess=(t1+sc)*.04,tot=Math.round((t1+sc+cess)/10)*10;
+  const paid=g("tdsSal")+g("tdsOth")+g("adv");
+  let late=0;
+  if(yr==="2025-26"&&$("late").checked){const due=Math.max(0,tot-paid),now=new Date(),mo=(now.getFullYear()-2026)*12+now.getMonth();
+    const mA=Math.max(0,mo-6),mB=Math.max(0,mo-2),ass=tot-g("tdsSal")-g("tdsOth");
+    late=(due>0?Math.round(due*.01*mA+(ass>=10000&&g("adv")<.9*ass?due*.01*mB:0)):0)+(ti<=500000?1000:5000);}
+  return {salInc,hp,othInc,gti,ded,ti,tax,reb,sc,cess,tot,paid,late,net:paid-tot-late,hraEx,spec,biz};
+}
+function advTax(c){
+  if(yr!=="2026-27")return null;const due=c.tot-(num("tdsSal")+num("tdsOth"));
+  if(due<10000||(age>=60&&!num("biz")))return {need:false};
+  const now=new Date(),y=2026,S=[[new Date(y,5,15),.15],[new Date(y,8,15),.45],[new Date(y,11,15),.75],[new Date(y+1,2,15),1]];
+  const nx=S.find(([d])=>d>=new Date(now.getFullYear(),now.getMonth(),now.getDate()))||S[3];
+  return {need:true,a:due,d:nx[0].toLocaleDateString(lang+"-IN",{day:"numeric",month:"long",year:"numeric"}),c:R(due*nx[1])};
+}
+function render(){
+  const l=lang,n=calc(true),o=calc(false),best=n.tot<=o.tot?n:o,isN=n.tot<=o.tot,save=Math.abs(n.tot-o.tot);
+  const net=best.net;
+  $("rk").textContent=Math.abs(net)<1?T.rkZero[l]:net>0?T.rkRef[l]:T.rkPay[l];
+  const rv=$("rv");rv.textContent=Math.abs(net)<1?"₹0":R(net);rv.className="big "+(net>0?"ref":net<0?"pay":"");
+  $("vd").innerHTML=save<1?esc(T.vdSame[l]):esc(isN?fill(T.vdNew[l],{s:"\u0000"}):fill(T.vdOld[l],{s:"\u0000"})).replace("\u0000","<b>"+esc(R(save))+"</b>");
+  const mx=Math.max(n.tot,o.tot,best.paid,1);
+  $("bars").innerHTML=[[T.rNew[l],n,isN],[T.rOld[l],o,!isN]].map(([t,c,b])=>'<div class="bar'+(b?' best':'')+'"><span>'+esc(t)+'</span><span class="t"><i style="width:'+(c.tot/mx*100).toFixed(1)+'%"></i>'+(best.paid?'<u style="left:'+(Math.min(99.5,best.paid/mx*100)).toFixed(1)+'%"></u>':'')+'</span><span class="v">'+esc(R(c.tot))+'</span></div>').join("")+(best.paid?'<p class="note" style="margin:0">'+esc(T.paidLine[l])+'</p>':'');
+  const rows=[["tSal","salInc"],["tHp","hp"],["tOth","othInc"],["tBiz","biz"],["tSpec","spec"],["tGti","gti"],["tDed","ded",-1],["tTi","ti",0,1],["tTax","tax"],["tReb","reb",-1],["tSur","sc"],["tCess","cess"],["tTot","tot",0,1],["tPaid","paid"],["tLate","late",-1],["tNet","net",0,1]];
+  const fmt=(v,s)=>(s<0&&v?"−":v<0?"−":"")+R(v);
+  $("tb").innerHTML='<thead><tr><th></th><th>'+esc(T.rNew[l])+'</th><th>'+esc(T.rOld[l])+'</th></tr></thead><tbody>'+rows.filter(([,k])=>k!=="hp"||n.hp||o.hp).filter(([,k])=>k!=="sc"||n.sc||o.sc).filter(([,k])=>!["biz","spec","late"].includes(k)||n[k]||o[k]).map(([t,k,s,b])=>'<tr'+(b?' class="tot"':'')+'><td>'+esc(T[t][l])+'</td><td'+(k==="net"&&isN?' class="best"':'')+'>'+(k==="net"?(n.net>=0?"+":"−")+R(n.net):fmt(n[k],s))+'</td><td'+(k==="net"&&!isN?' class="best"':'')+'>'+(k==="net"?(o.net>=0?"+":"−")+R(o.net):fmt(o[k],s))+'</td></tr>').join("")+'</tbody>';
+  const twoHouses=num("rentIn")>0&&num("hlSelf")>0;
+  const ad=advTax(best);
+  const dl=yr==="2025-26"?T.due25[l].map(x=>fill(x,{d:String(Math.max(0,Math.ceil((new Date(2026,11,31)-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5)))})):T.due26[l].map(x=>x==="{adv}"?(ad&&ad.need?fill(T.advY[l],{a:R(ad.a),d:ad.d,c:ad.c}):T.advN[l]):x);
+  $("info").innerHTML='<div><h3>'+esc(T.iDue[l])+'</h3><ul>'+dl.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div><div><h3>'+esc(T.iForm[l])+'</h3><p>'+esc(best.biz?T.f3[l]:(num("stcgEq")||num("ltcgOth")||num("stcgOth")||num("vda")||num("ltcgEq")>125000)?T.f2b[l]:(best.gti>5e6||twoHouses)?T.f2[l]:T.f1[l])+'</p></div><div><h3>'+esc(T.iNext[l])+'</h3><ul>'+T.next[l].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+  $("stkL").textContent=$("rk").textContent;$("stkV").textContent=rv.textContent;
+  $("exN").hidden=!isEx;
+}
+function setLang(l){
+  lang=l;document.documentElement.lang=l;try{localStorage.setItem("idu-lang",l)}catch(e){}
+  document.querySelectorAll("[data-i]").forEach(e=>{const s=T[e.dataset.i];if(s)e.textContent=s[l]});
+  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+  document.querySelectorAll("#yr button").forEach(b=>{b.textContent=T[b.dataset.y==="2025-26"?"y2025":"y2026"][l];b.setAttribute("aria-pressed",b.dataset.y===yr)});
+  document.querySelectorAll("#ag button").forEach(b=>{b.textContent=T["a"+b.dataset.a][l];b.setAttribute("aria-pressed",+b.dataset.a===age)});
+  $("city").innerHTML=[["4","c4"],["B","cB"],["O","cO"]].map(([v,k])=>'<option value="'+v+'"'+(v===city?" selected":"")+'>'+esc(T[k][l])+'</option>').join("");
+  $("need").innerHTML=T.need[l].map(x=>"<li>"+esc(x)+"</li>").join("");
+  $("docMode").textContent=sample?T.modeAI[l]:T.modeNo[l];
+  renderDocs();render();
+}
+function setEx(on){isEx=on;IDS.forEach(id=>{$(id).value=on&&EX[id]?Number(EX[id]).toLocaleString("en-IN"):"";$(id).closest(".f").classList.remove("got")});$("parSr").checked=on;city=on?"B":city;$("city").value=city;render()}
+document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
+$("yr").addEventListener("click",e=>{const b=e.target.closest("[data-y]");if(!b)return;yr=b.dataset.y;setLang(lang)});
+$("ag").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;age=+b.dataset.a;setLang(lang)});
+$("f").addEventListener("input",e=>{if(e.target.id==="file"||e.target.id==="pw")return;if(e.target.id==="city")city=e.target.value;isEx=false;render()});
+$("f").addEventListener("change",e=>{if(e.target.id==="city"){city=e.target.value;render()}});
+$("f").addEventListener("submit",e=>e.preventDefault());
+IDS.forEach(id=>$(id).addEventListener("blur",()=>{const v=num(id);$(id).value=v?Math.round(v).toLocaleString("en-IN"):""}));
+$("clr").addEventListener("click",()=>setEx(false));$("ex").addEventListener("click",()=>setEx(true));
+$("cp").addEventListener("click",async()=>{const l=lang,n=calc(true),o=calc(false);const t=[T.title[l]+" — "+(yr==="2025-26"?T.y2025[l]:T.y2026[l]),T.rNew[l]+": "+R(n.tot),T.rOld[l]+": "+R(o.tot),$("rk").textContent+": "+$("rv").textContent,$("vd").textContent].join("\n");try{await navigator.clipboard.writeText(t);$("cp").textContent=T.copied[l];setTimeout(()=>$("cp").textContent=T.cp[l],1600)}catch(e){}});
+/* ---------- documents ---------- */
+const docs=[];
+function renderDocs(){const l=lang;$("dl").innerHTML=docs.map((d,i)=>'<li><span><b>'+esc(d.f.name)+'</b><br><span class="st '+(d.cls||"")+'">'+esc(d.msg?(typeof d.msg==="string"?d.msg:fill(d.msg[0][l],d.msg[1]||{})):"")+'</span></span>'+(d.retry?'<button class="btn alt" type="button" data-rd="'+i+'">'+esc(T.rd[l])+'</button>':'')+'</li>').join("")}
+const KEYS={sal:"gross salary for the year (Form 16 Part B Gross Salary total)",pen:"pension (own)",fpen:"family pension",basic:"basic pay plus DA for the year",hra:"HRA received for the year",ptax:"professional tax",intSb:"savings bank interest",intFd:"fixed/recurring deposit or post office interest",oth:"dividends or other income",rentIn:"rent received from a let-out house",d80c:"total section 80C deductions",d80ccd1b:"section 80CCD(1B) own NPS",dEmpNps:"employer NPS contribution 80CCD(2)",d80dSelf:"80D health insurance self/family",d80dPar:"80D health insurance parents",hlSelf:"home loan interest on self-occupied house (24b)",d80e:"80E education loan interest",d80g:"80G donations deduction",tdsSal:"TDS on salary or pension (Form 16 Part A total)",tdsOth:"TDS on income other than salary (interest etc.)",stcgEq:"short-term capital gain on listed shares or equity mutual funds (section 111A)",ltcgEq:"long-term capital gain on listed shares or equity mutual funds (section 112A), before the 1.25 lakh exemption",ltcgOth:"other long-term capital gains (property, gold, unlisted)",stcgOth:"other short-term capital gains (property, gold, debt funds)",vda:"gain from crypto / virtual digital assets"};
+const mask=t=>t.replace(/\b[A-Z]{5}[0-9]{4}[A-Z]\b/g,"XXXXX0000X").replace(/\b\d{4}\s?\d{4}\s?\d{4}\b/g,"XXXX XXXX XXXX");
+let pdfP=null;
+function loadPdf(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfP)return pdfP;pdfP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(window.pdfjsLib)}catch(e){no(e)}};s.onerror=no;document.head.appendChild(s)});return pdfP}
+async function pdfRead(f){
+  const lib=await loadPdf(),buf=await f.arrayBuffer();
+  const pdf=await lib.getDocument({data:buf,password:$("pw").value||undefined}).promise;
+  let text="";const imgs=[];
+  for(let p=1;p<=Math.min(pdf.numPages,12);p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();text+=tc.items.map(x=>x.str).join(" ")+"\n"}
+  if(text.replace(/\s/g,"").length<200&&imgOK){for(let p=1;p<=Math.min(pdf.numPages,3);p++){const pg=await pdf.getPage(p),vp=pg.getViewport({scale:1.6}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;imgs.push(await new Promise(r=>c.toBlob(r,"image/png")))}}
+  return {text,imgs};
+}
+async function readDoc(i){
+  const d=docs[i],f=d.f;d.retry=false;d.cls="";d.msg=[T.stRead];renderDocs();
+  if(!sample){d.msg=[T.stKept];renderDocs();return}
+  try{
+    let text="",imgs=[];
+    if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const r=await pdfRead(f);text=r.text;imgs=r.imgs}else if(/^image\//.test(f.type)){if(!imgOK)throw new Error("noimg");imgs=[f]}
+    const yrTxt=yr==="2025-26"?"FY 2025-26 (1 April 2025 to 31 March 2026)":"tax year 2026-27 (1 April 2026 to 31 March 2027)";
+    const prompt="You read Indian income-tax documents (Form 16, AIS, Form 26AS, bank interest certificates, rent receipts, insurance or loan certificates) for a family tax calculator for "+yrTxt+".\nFrom the document below, extract yearly amounts in rupees for these fields where the document clearly states them:\n"+Object.entries(KEYS).map(([k,v])=>"- "+k+": "+v).join("\n")+"\nAlso give doc: one of form16, ais, 26as, interest, rent, insurance, homeloan, pension, other; and fy: the financial year the document is for, as written.\nRules: numbers only (no commas or symbols); omit fields that are not clearly in the document; never guess; never include names, PAN or account numbers. Reply with JSON only: {\"doc\":\"...\",\"fy\":\"...\",\"fields\":{...}}"+(text?"\n\nDOCUMENT TEXT:\n"+mask(text).slice(0,60000):"\n\nThe document is in the attached image(s).");
+    const out=await sample.json(prompt,imgs.length?{images:imgs.slice(0,3),modelTier:"default"}:{modelTier:"default"});
+    const F=out&&out.fields||{},repl=["form16","ais","26as"].includes(out&&out.doc);let k=0;
+    for(const [key,v] of Object.entries(F)){if(!KEYS[key])continue;const x=parseFloat(String(v).replace(/[,₹\s]/g,""));if(!isFinite(x)||x<=0)continue;const cur=num(key);const nv=(repl||!cur)?x:cur+x;$(key).value=Math.round(nv).toLocaleString("en-IN");$(key).closest(".f").classList.add("got");k++}
+    if(isEx&&k){IDS.forEach(id=>{if(!$(id).closest(".f").classList.contains("got"))$(id).value=""});isEx=false}
+    d.cls=k?"ok":"er";d.msg=k?[T.stDone,{n:String(k)}]:[T.stNone];d.retry=!k;render();
+  }catch(e){
+    d.retry=true;d.cls="er";d.msg=(e&&(e.name==="PasswordException"||/password/i.test(e.message||"")))?[T.stPw]:[T.stErr];
+  }
+  renderDocs();
+}
+$("file").addEventListener("change",e=>{for(const f of e.target.files){if(docs.length<15){docs.push({f});readDoc(docs.length-1)}}e.target.value=""});
+$("dl").addEventListener("click",e=>{const b=e.target.closest("[data-rd]");if(b)readDoc(+b.dataset.rd)});
+setEx(true);setLang(lang);
+(async()=>{try{if(!window.claude||!claude.use)return;sample=await claude.use("sample");if(!sample)return;try{imgOK=!!(await sample.limits()).images}catch(e){}$("docMode").textContent=T.modeAI[lang]}catch(e){}})();
+}
+</script>
+
+</body></html>
